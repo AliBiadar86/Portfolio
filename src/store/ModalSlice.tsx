@@ -1,45 +1,41 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
+import { createSlice, type PayloadAction, nanoid } from '@reduxjs/toolkit'
+import type { FC } from 'react'
 
-interface ModalSlice {
-    visible: boolean,
-    bodyText: string | null,
-    cancelText: string | null,
-    okText: string | null,
-    onOkAction: string | null,
-    onCancelAction?: string | null,
+export interface ModalInstance {
+    id: string
+    modal: FC<any>
+    props?: any
+    modalName?: string
 }
 
-const initialState : ModalSlice = {
-    visible: false,
-    bodyText: null,
-    cancelText: null,
-    okText: null,
-    onOkAction: null,
-    onCancelAction: null,
+interface ModalState {
+    modals: ModalInstance[]
 }
 
-const ModalSlice = createSlice({
-    name: 'modalSlice',
-    initialState, 
+const initialState: ModalState = {
+    modals: [],
+}
+
+const modalSlice = createSlice({
+    name: 'modal',
+    initialState,
     reducers: {
-        openModal: (state, action: PayloadAction<{bodyText: string, cancelText: string, okText: string, onOkAction: string, onCancelAction?: string}>) => {
-            state.visible = true,
-            state.bodyText = action.payload.bodyText,
-            state.cancelText = action.payload.cancelText,
-            state.okText = action.payload.okText,
-            state.onOkAction = action.payload.onOkAction,
-            state.onCancelAction = action.payload.onCancelAction
+        addModal: (state, action: PayloadAction<Omit<ModalInstance, 'id'>>) => {
+            state.modals.push({
+                id: nanoid(),
+                ...action.payload,
+            })
         },
-        closeModal: (state) => {
-            state.visible = false
-            state.bodyText = null
-            state.cancelText = null
-            state.okText = null
-            state.onOkAction = null
-            state.onCancelAction = null
-        }
-    }
+
+        removeNthModal: (state, action: PayloadAction<string>) => {
+            state.modals = state.modals.filter(m => m.id !== action.payload)
+        },
+
+        removeAllModals: (state) => {
+            state.modals = []
+        },
+    },
 })
 
-export const {openModal, closeModal} = ModalSlice.actions
-export default ModalSlice.reducer
+export const { addModal, removeNthModal, removeAllModals } = modalSlice.actions
+export default modalSlice.reducer
